@@ -1,66 +1,508 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DisasterGuard AI | Disaster Assessment Dashboard</title>
 <style>
-:root{--navy:#101c35;--blue:#2563eb;--cyan:#0ea5e9;--bg:#f3f6fb;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--yellow:#f5b82e}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(110deg,#101c35,#183b67);color:#fff;padding:22px 5%;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.brand{font-size:22px;font-weight:800;letter-spacing:.2px}.brand span{color:#fbbf24}.sub{font-size:12px;color:#cbd5e1;margin-top:5px}
-.status{border:1px solid #426184;padding:8px 12px;border-radius:20px;font-size:12px;color:#dbeafe}
-main{max-width:1250px;margin:28px auto;padding:0 20px}.hero{background:white;border:1px solid var(--line);border-radius:18px;padding:25px;display:flex;justify-content:space-between;gap:20px;align-items:center;box-shadow:0 8px 25px #0f172a08}
-h1{font-size:clamp(25px,4vw,36px);margin:0 0 9px}.hero p{color:var(--muted);margin:0;line-height:1.55;max-width:760px}.tag{background:#fff7df;color:#925f00;padding:7px 11px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap}
-.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:18px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 20px #0f172a08}.card h2{font-size:18px;margin:0 0 6px}.hint{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 16px}
-.drop{border:2px dashed #b9c8dc;border-radius:13px;padding:22px;text-align:center;background:#f8fbff}.drop strong{display:block;margin-bottom:6px}.drop input{max-width:100%;margin-top:12px}
-button{border:0;border-radius:9px;background:var(--blue);color:white;padding:11px 15px;font-weight:700;cursor:pointer}button:hover{filter:brightness(.95)}button.secondary{background:#eaf1ff;color:#1d4ed8}button.dark{background:#172b4d}button:disabled{opacity:.5;cursor:not-allowed}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.preview{margin-top:14px;max-height:290px;max-width:100%;border-radius:10px;display:none;object-fit:contain;background:#0f172a}.video{width:100%;display:none;margin-top:12px;border-radius:10px}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.metric{background:#f7f9fc;border:1px solid var(--line);padding:13px;border-radius:12px}.metric b{font-size:24px;display:block}.metric small{color:var(--muted)}
-.notice{font-size:12px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;padding:11px;border-radius:10px;line-height:1.5;margin-top:14px}
-label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}input[type=text],input[type=number],select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:white}
-.results{margin-top:18px}.result-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#e0f2fe;color:#075985;font-weight:700}
-.mapbox{height:250px;border-radius:12px;background:linear-gradient(135deg,#dcecf8,#e6f3e8);display:grid;place-items:center;text-align:center;color:#36536d;padding:20px;border:1px solid #cbdced}
+:root{
+  --navy:#101c35;
+  --blue:#2563eb;
+  --cyan:#0ea5e9;
+  --bg:#f3f6fb;
+  --ink:#172033;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --yellow:#f5b82e;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter,system-ui,-apple-system,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+}
+header{
+  background:linear-gradient(110deg,#101c35,#183b67);
+  color:#fff;
+  padding:22px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.brand{font-size:22px;font-weight:800;letter-spacing:.2px}
+.brand span{color:#fbbf24}
+.sub{font-size:12px;color:#cbd5e1;margin-top:5px}
+.status{
+  border:1px solid #426184;
+  padding:8px 12px;
+  border-radius:20px;
+  font-size:12px;
+  color:#dbeafe;
+  white-space:nowrap;
+}
+main{max-width:1250px;margin:28px auto;padding:0 20px}
+.hero{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:25px;
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+  align-items:center;
+  box-shadow:0 8px 25px rgba(15,23,42,.04);
+}
+h1{font-size:clamp(25px,4vw,36px);margin:0 0 9px}
+.hero p{color:var(--muted);margin:0;line-height:1.55;max-width:760px}
+.tag{
+  background:#fff7df;
+  color:#925f00;
+  padding:7px 11px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.grid{
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:18px;
+  margin-top:18px;
+}
+.card{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 5px 20px rgba(15,23,42,.04);
+}
+.card h2{font-size:18px;margin:0 0 6px}
+.hint{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 16px}
+.drop{
+  border:2px dashed #b9c8dc;
+  border-radius:13px;
+  padding:22px;
+  text-align:center;
+  background:#f8fbff;
+}
+.drop strong{display:block;margin-bottom:6px}
+.drop input{max-width:100%;margin-top:12px}
+button{
+  border:0;
+  border-radius:9px;
+  background:var(--blue);
+  color:#fff;
+  padding:11px 15px;
+  font-weight:700;
+  cursor:pointer;
+}
+button:hover{filter:brightness(.95)}
+button.secondary{background:#eaf1ff;color:#1d4ed8}
+button.danger{background:#fee2e2;color:#b91c1c}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.preview{
+  margin-top:14px;
+  max-height:290px;
+  max-width:100%;
+  border-radius:10px;
+  display:none;
+  object-fit:contain;
+  background:#0f172a;
+}
+.video{width:100%;display:none;margin-top:12px;border-radius:10px}
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin-top:14px;
+}
+.metric{
+  background:#f7f9fc;
+  border:1px solid var(--line);
+  padding:13px;
+  border-radius:12px;
+}
+.metric b{font-size:24px;display:block}
+.metric small{color:var(--muted)}
+.notice{
+  font-size:12px;
+  color:#92400e;
+  background:#fffbeb;
+  border:1px solid #fde68a;
+  padding:11px;
+  border-radius:10px;
+  line-height:1.5;
+  margin-top:14px;
+}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+input[type=text],input[type=number],select,textarea{
+  width:100%;
+  padding:10px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  font:inherit;
+  background:#fff;
+}
+.results{margin-top:18px}
+.result-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:11px 0;
+  border-bottom:1px solid var(--line);
+  font-size:14px;
+  gap:12px;
+}
+.pill{
+  font-size:11px;
+  padding:4px 8px;
+  border-radius:20px;
+  background:#e0f2fe;
+  color:#075985;
+  font-weight:700;
+}
+.mapbox{
+  min-height:220px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#dcecf8,#e6f3e8);
+  display:grid;
+  place-items:center;
+  text-align:center;
+  color:#36536d;
+  padding:20px;
+  border:1px solid #cbdced;
+}
+.report-box{
+  margin-top:12px;
+  padding:12px;
+  border-radius:10px;
+  background:#f8fafc;
+  border:1px solid var(--line);
+  font-size:13px;
+  line-height:1.55;
+  color:var(--ink);
+  display:none;
+}
 footer{text-align:center;color:#64748b;font-size:12px;padding:28px}
-@media(max-width:800px){.grid{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}.metrics{grid-template-columns:1fr 1fr}}
-</style></head>
+@media(max-width:800px){
+  .grid{grid-template-columns:1fr}
+  .hero{align-items:flex-start;flex-direction:column}
+  .metrics{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
 <body>
-<header><div><div class="brand">DISASTER<span>GUARD</span> AI</div><div class="sub">Agentic AI-Powered Disaster Assessment & Emergency Response System</div></div><div class="status">● Prototype interface · Local demo</div></header>
+<header>
+  <div>
+    <div class="brand">DISASTER<span>GUARD</span> AI</div>
+    <div class="sub">Agentic AI-Powered Disaster Assessment &amp; Emergency Response System</div>
+  </div>
+  <div class="status">● Prototype interface · Static web build</div>
+</header>
+
 <main>
-<section class="hero"><div><h1>Disaster Intelligence Dashboard</h1><p>Upload satellite or UAV imagery/video, review assessment records, add verified geographic coordinates, and prepare an explainable response-planning report.</p></div><div class="tag">FLOOD RESPONSE MODE</div></section>
-<div class="grid">
-<section class="card"><h2>1. Data input</h2><p class="hint">Select a satellite image, drone image, or drone video for preview.</p>
-<div class="drop"><strong>Upload disaster image or video</strong><span class="hint">Supported: JPG, PNG, MP4, WEBM</span><br><input id="fileInput" type="file" accept="image/*,video/mp4,video/webm"></div>
-<img id="imagePreview" class="preview" alt="Uploaded preview"><video id="videoPreview" class="video" controls></video>
-<div class="actions"><button class="secondary" id="clearBtn">Clear upload</button><button id="demoBtn">Load demo scenario</button></div>
-<div class="notice"><b>Prototype limitation:</b> This HTML-only version previews files and demonstrates the workflow. It does not run YOLO, analyse flood damage, or read UAV GNSS/camera metadata. Those require a Python backend and suitable models/data.</div>
-</section>
-<section class="card"><h2>2. Assessment overview</h2><p class="hint">Demo values are illustrative placeholders, not AI detections.</p>
-<div class="metrics"><div class="metric"><b id="peopleCount">—</b><small>People detected</small></div><div class="metric"><b id="vehicleCount">—</b><small>Vehicles detected</small></div><div class="metric"><b id="buildingCount">—</b><small>Buildings detected</small></div></div>
-<div class="results"><div class="result-row"><span>Input status</span><span class="pill" id="inputStatus">Waiting for file</span></div><div class="result-row"><span>Damage assessment</span><span id="damageStatus">Not analysed</span></div><div class="result-row"><span>Location verification</span><span id="locationStatus">Not provided</span></div></div>
-</section>
-<section class="card"><h2>3. Georeferenced record</h2><p class="hint">Enter coordinates only when verified from GNSS, image metadata, or trusted ground-truth data.</p>
-<label for="objectClass">Object class</label><select id="objectClass"><option>Person</option><option>Vehicle</option><option>Building</option><option>Affected area</option></select>
-<label for="latitude">Latitude</label><input id="latitude" type="number" step="any" placeholder="e.g. 13.0827">
-<label for="longitude">Longitude</label><input id="longitude" type="number" step="any" placeholder="e.g. 80.2707">
-<label for="timestamp">Observation timestamp</label><input id="timestamp" type="text" placeholder="e.g. 2026-12-01 10:30">
-<div class="actions"><button id="addRecord">Add verified record</button><button class="secondary" id="csvBtn">Export CSV</button><button class="secondary" id="geoBtn">Export GeoJSON</button></div>
-<div id="recordMsg" class="hint" style="margin-top:10px">No records added.</div>
-</section>
-<section class="card"><h2>4. Map & response planning</h2><p class="hint">This simple preview marks coordinates you enter. A full interactive map and route analysis need a mapping library and verified road/facility datasets.</p>
-<div class="mapbox" id="mapPreview">Map preview<br><small>Add a verified latitude and longitude to display a location summary.</small></div>
-<label for="notes">Assessment notes</label><textarea id="notes" rows="3" placeholder="Describe observed conditions and evidence..."></textarea>
-<label for="priority">Suggested review priority</label><select id="priority"><option>Needs assessment</option><option>High – verify urgently</option><option>Medium – monitor</option><option>Low – routine review</option></select>
-<div class="actions"><button id="reportBtn">Generate summary</button></div><p id="report" class="hint" style="margin-top:12px"></p>
-</section></div></main>
+  <section class="hero">
+    <div>
+      <h1>Disaster Intelligence Dashboard</h1>
+      <p>Upload satellite or UAV imagery/video, review assessment records, add verified geographic coordinates, and prepare an explainable response-planning report.</p>
+    </div>
+    <div class="tag">FLOOD RESPONSE MODE</div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1. Data input</h2>
+      <p class="hint">Select a satellite image, drone image, or drone video for preview.</p>
+      <div class="drop">
+        <strong>Upload disaster image or video</strong>
+        <span class="hint">Supported: JPG, PNG, MP4, WEBM</span><br>
+        <input id="fileInput" type="file" accept="image/*,video/mp4,video/webm">
+      </div>
+      <img id="imagePreview" class="preview" alt="Uploaded preview">
+      <video id="videoPreview" class="video" controls></video>
+      <div class="actions">
+        <button type="button" class="secondary" id="clearBtn">Clear upload</button>
+        <button type="button" id="demoBtn">Load demo scenario</button>
+      </div>
+      <div class="notice">
+        <b>Prototype limitation:</b> This static browser build previews files and demonstrates the workflow. It does not run YOLO, analyse flood damage, or read UAV GNSS/camera metadata. Those require a Python/AI backend and suitable models/data.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Assessment overview</h2>
+      <p class="hint">Demo values are illustrative placeholders, not AI detections.</p>
+      <div class="metrics">
+        <div class="metric"><b id="peopleCount">—</b><small>People detected</small></div>
+        <div class="metric"><b id="vehicleCount">—</b><small>Vehicles detected</small></div>
+        <div class="metric"><b id="buildingCount">—</b><small>Buildings detected</small></div>
+      </div>
+      <div class="results">
+        <div class="result-row"><span>Input status</span><span class="pill" id="inputStatus">Waiting for file</span></div>
+        <div class="result-row"><span>Damage assessment</span><span id="damageStatus">Not analysed</span></div>
+        <div class="result-row"><span>Location verification</span><span id="locationStatus">Not provided</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Georeferenced record</h2>
+      <p class="hint">Enter coordinates only when verified from GNSS, image metadata, or trusted ground-truth data.</p>
+      <label for="objectClass">Object class</label>
+      <select id="objectClass">
+        <option>Person</option>
+        <option>Vehicle</option>
+        <option>Building</option>
+        <option>Affected area</option>
+      </select>
+
+      <label for="latitude">Latitude</label>
+      <input id="latitude" type="number" step="any" placeholder="e.g. 13.0827">
+
+      <label for="longitude">Longitude</label>
+      <input id="longitude" type="number" step="any" placeholder="e.g. 80.2707">
+
+      <label for="timestamp">Observation timestamp</label>
+      <input id="timestamp" type="text" placeholder="e.g. 2026-12-01 10:30">
+
+      <div class="actions">
+        <button type="button" id="addRecord">Add verified record</button>
+        <button type="button" class="secondary" id="csvBtn">Export CSV</button>
+        <button type="button" class="secondary" id="geoBtn">Export GeoJSON</button>
+        <button type="button" class="danger" id="resetRecordsBtn">Clear records</button>
+      </div>
+      <div id="recordMsg" class="hint" style="margin-top:10px">No records added.</div>
+    </section>
+
+    <section class="card">
+      <h2>4. Map &amp; response planning</h2>
+      <p class="hint">This simple preview marks coordinates you enter. A full interactive map and route analysis need a mapping library and verified road/facility datasets.</p>
+      <div class="mapbox" id="mapPreview">
+        <div>
+          <strong>Map preview</strong><br>
+          <small>Add a verified latitude and longitude to display a location summary.</small>
+        </div>
+      </div>
+
+      <label for="notes">Assessment notes</label>
+      <textarea id="notes" rows="3" placeholder="Describe observed conditions and evidence..."></textarea>
+
+      <label for="priority">Suggested review priority</label>
+      <select id="priority">
+        <option>Needs assessment</option>
+        <option>High – verify urgently</option>
+        <option>Medium – monitor</option>
+        <option>Low – routine review</option>
+      </select>
+
+      <div class="actions">
+        <button type="button" id="reportBtn">Generate summary</button>
+      </div>
+      <div id="report" class="report-box"></div>
+    </section>
+  </div>
+</main>
+
 <footer>DisasterGuard AI · Hackathon prototype · Verify all detections, coordinates and recommendations before operational use.</footer>
+
 <script>
-const $=id=>document.getElementById(id);let records=[];let currentUrl=null;
-$('fileInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=URL.createObjectURL(f);$('imagePreview').style.display='none';$('videoPreview').style.display='none';if(f.type.startsWith('image/')){$('imagePreview').src=currentUrl;$('imagePreview').style.display='block'}else if(f.type.startsWith('video/')){$('videoPreview').src=currentUrl;$('videoPreview').style.display='block'}$('inputStatus').textContent='File loaded';$('damageStatus').textContent='Not analysed';$('peopleCount').textContent='—';$('vehicleCount').textContent='—';$('buildingCount').textContent='—'});
-$('clearBtn').onclick=()=>{if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=null;$('fileInput').value='';$('imagePreview').style.display='none';$('videoPreview').style.display='none';$('inputStatus').textContent='Waiting for file'};
-$('demoBtn').onclick=()=>{$('peopleCount').textContent='Demo';$('vehicleCount').textContent='Demo';$('buildingCount').textContent='Demo';$('damageStatus').textContent='Example only';$('inputStatus').textContent='Demo scenario';$('recordMsg').textContent='Demo mode loaded. No real AI inference has occurred.'};
-$('addRecord').onclick=()=>{const lat=Number($('latitude').value),lon=Number($('longitude').value);if(!$('latitude').value||!$('longitude').value||!Number.isFinite(lat)||!Number.isFinite(lon)||lat < -90||lat>90||lon < -180||lon>180){alert('Enter valid latitude (-90 to 90) and longitude (-180 to 180).');return}const r={object_class:$('objectClass').value,latitude:lat,longitude:lon,timestamp:$('timestamp').value||new Date().toISOString(),source:'User-entered; verify provenance'};records.push(r);$('locationStatus').textContent='Coordinates entered';$('recordMsg').textContent=records.length+' record(s) added. Coordinates are user-entered, not automatically verified.';$('mapPreview').innerHTML='Location record added<br><b>'+lat.toFixed(5)+', '+lon.toFixed(5)+'</b><br><small>'+r.object_class+'</small>'};
-function download(name,content,type){const a=document.createElement('a');const blob=new Blob([content],{type});a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
-$('csvBtn').onclick=()=>{if(!records.length){alert('Add a record first.');return}const keys=Object.keys(records[0]);const csv=[keys.join(','),...records.map(r=>keys.map(k=>'"'+String(r[k]).replaceAll('"','""')+'"').join(','))].join('\n');download('disasterguard_records.csv',csv,'text/csv')};
-$('geoBtn').onclick=()=>{if(!records.length){alert('Add a record first.');return}const fc={type:'FeatureCollection',features:records.map(r=>({type:'Feature',geometry:{type:'Point',coordinates:[r.longitude,r.latitude]},properties:{object_class:r.object_class,timestamp:r.timestamp,source:r.source}}))};download('disasterguard_records.geojson',JSON.stringify(fc,null,2),'application/geo+json')};
-$('reportBtn').onclick=()=>{$('report').textContent='Response-planning note: '+($('priority').value)+'. Evidence/notes: '+($('notes').value||'No notes supplied')+'. This is a manually prepared prototype summary, not an AI-generated or verified emergency recommendation.'};
-</script></body></html>
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'disasterguard_records_v1';
+let records = [];
+let currentUrl = null;
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function saveRecords() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  } catch (err) {
+    console.warn('Could not persist records:', err);
+  }
+}
+
+function updateMapPreview(record) {
+  if (!record) {
+    $('mapPreview').innerHTML = '<div><strong>Map preview</strong><br><small>Add a verified latitude and longitude to display a location summary.</small></div>';
+    return;
+  }
+  const lat = Number(record.latitude).toFixed(5);
+  const lon = Number(record.longitude).toFixed(5);
+  const cls = escapeHtml(record.object_class);
+  const ts = escapeHtml(record.timestamp);
+  $('mapPreview').innerHTML =
+    '<div>' +
+    '<strong>Location record added</strong><br>' +
+    '<b>' + lat + ', ' + lon + '</b><br>' +
+    '<small>Class: ' + cls + ' · ' + ts + '</small>' +
+    '</div>';
+}
+
+function syncRecordUI() {
+  if (!records.length) {
+    $('locationStatus').textContent = 'Not provided';
+    $('recordMsg').textContent = 'No records added.';
+    updateMapPreview(null);
+    return;
+  }
+  $('locationStatus').textContent = 'Coordinates entered';
+  $('recordMsg').textContent = records.length + ' record(s) saved. Coordinates are user-entered, not automatically verified.';
+  updateMapPreview(records[records.length - 1]);
+}
+
+function loadSavedRecords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      records = parsed;
+      syncRecordUI();
+    }
+  } catch (err) {
+    console.warn('Could not read saved records:', err);
+  }
+}
+
+$('fileInput').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (currentUrl) URL.revokeObjectURL(currentUrl);
+  currentUrl = URL.createObjectURL(f);
+  $('imagePreview').style.display = 'none';
+  $('videoPreview').style.display = 'none';
+  if (f.type.startsWith('image/')) {
+    $('imagePreview').src = currentUrl;
+    $('imagePreview').style.display = 'block';
+  } else if (f.type.startsWith('video/')) {
+    $('videoPreview').src = currentUrl;
+    $('videoPreview').style.display = 'block';
+  }
+  $('inputStatus').textContent = 'File loaded';
+  $('damageStatus').textContent = 'Not analysed';
+  $('peopleCount').textContent = '—';
+  $('vehicleCount').textContent = '—';
+  $('buildingCount').textContent = '—';
+});
+
+$('clearBtn').onclick = () => {
+  if (currentUrl) URL.revokeObjectURL(currentUrl);
+  currentUrl = null;
+  $('fileInput').value = '';
+  $('imagePreview').style.display = 'none';
+  $('videoPreview').style.display = 'none';
+  $('inputStatus').textContent = 'Waiting for file';
+  $('damageStatus').textContent = 'Not analysed';
+  $('peopleCount').textContent = '—';
+  $('vehicleCount').textContent = '—';
+  $('buildingCount').textContent = '—';
+};
+
+$('demoBtn').onclick = () => {
+  $('peopleCount').textContent = 'Demo';
+  $('vehicleCount').textContent = 'Demo';
+  $('buildingCount').textContent = 'Demo';
+  $('damageStatus').textContent = 'Example only';
+  $('inputStatus').textContent = 'Demo scenario';
+  $('recordMsg').textContent = 'Demo mode loaded. No real AI inference has occurred.';
+};
+
+$('addRecord').onclick = () => {
+  const latRaw = $('latitude').value.trim();
+  const lonRaw = $('longitude').value.trim();
+  const lat = Number(latRaw);
+  const lon = Number(lonRaw);
+  if (!latRaw || !lonRaw || !Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    alert('Enter valid latitude (-90 to 90) and longitude (-180 to 180).');
+    return;
+  }
+  const r = {
+    object_class: $('objectClass').value,
+    latitude: lat,
+    longitude: lon,
+    timestamp: $('timestamp').value.trim() || new Date().toISOString(),
+    source: 'User-entered; verify provenance'
+  };
+  records.push(r);
+  saveRecords();
+  syncRecordUI();
+};
+
+$('resetRecordsBtn').onclick = () => {
+  records = [];
+  saveRecords();
+  syncRecordUI();
+};
+
+function download(name, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+$('csvBtn').onclick = () => {
+  if (!records.length) {
+    alert('Add a record first.');
+    return;
+  }
+  const keys = Object.keys(records[0]);
+  const csv = [
+    keys.join(','),
+    ...records.map(r => keys.map(k => '"' + String(r[k]).replaceAll('"', '""') + '"').join(','))
+  ].join('\n');
+  download('disasterguard_records.csv', csv, 'text/csv;charset=utf-8');
+};
+
+$('geoBtn').onclick = () => {
+  if (!records.length) {
+    alert('Add a record first.');
+    return;
+  }
+  const fc = {
+    type: 'FeatureCollection',
+    features: records.map(r => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [r.longitude, r.latitude] },
+      properties: {
+        object_class: r.object_class,
+        timestamp: r.timestamp,
+        source: r.source
+      }
+    }))
+  };
+  download('disasterguard_records.geojson', JSON.stringify(fc, null, 2), 'application/geo+json;charset=utf-8');
+};
+
+$('reportBtn').onclick = () => {
+  const priority = escapeHtml($('priority').value);
+  const notes = escapeHtml($('notes').value.trim() || 'No notes supplied');
+  const count = records.length;
+  const el = $('report');
+  el.style.display = 'block';
+  el.innerHTML =
+    '<strong>Response-planning note:</strong> ' + priority + '<br>' +
+    '<strong>Logged records:</strong> ' + count + '<br>' +
+    '<strong>Evidence / notes:</strong> ' + notes + '<br>' +
+    '<small style="color:#64748b">This is a manually prepared prototype summary, not an AI-generated or verified emergency recommendation.</small>';
+};
+
+loadSavedRecords();
+</script>
+</body>
+</html>
